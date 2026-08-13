@@ -1,6 +1,5 @@
 #pragma warning disable IDE0065 // Die using-Anweisung wurde falsch platziert.
 global using System.IO;
-global using System.Reflection;
 
 global using MimeKit;
 global using MimeKit.Utils;

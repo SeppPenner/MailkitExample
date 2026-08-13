@@ -29,20 +29,31 @@ public static class Program
         message.Subject = "How you doing?";
 
         var builder = new BodyBuilder();
-        var currentLocation = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-        var logoPath = $"{Path.Combine(currentLocation ?? string.Empty, "Example.png")}";
+        var logoPath = Path.Combine(AppContext.BaseDirectory, "Example.png");
         var image = builder.LinkedResources.Add(logoPath);
         image.ContentId = MimeUtils.GenerateMessageId();
         builder.HtmlBody = $@"<p>Hey Alice, ... <center><img src=""cid:{image.ContentId}""></center>";
         message.Body = builder.ToMessageBody();
 
-        using var emailClient = new SmtpClient();
+        try
+        {
+            using var emailClient = new SmtpClient();
 
-        await emailClient.ConnectAsync("mail.gmx.net", 465, true).ConfigureAwait(false);
-        emailClient.AuthenticationMechanisms.Remove("XOAUTH2");
+            await emailClient.ConnectAsync("mail.gmx.net", 465, true).ConfigureAwait(false);
+            emailClient.AuthenticationMechanisms.Remove("XOAUTH2");
 
-        await emailClient.AuthenticateAsync(UserName, Password).ConfigureAwait(false);
-        await emailClient.SendAsync(message).ConfigureAwait(false);
-        await emailClient.DisconnectAsync(true).ConfigureAwait(false);
+            await emailClient.AuthenticateAsync(UserName, Password).ConfigureAwait(false);
+            await emailClient.SendAsync(message).ConfigureAwait(false);
+            await emailClient.DisconnectAsync(true).ConfigureAwait(false);
+
+            Console.WriteLine($"The mail was sent to {ReceiverAddress}.");
+        }
+        catch (Exception ex)
+        {
+            Environment.ExitCode = 1;
+            Console.WriteLine($"The mail was not sent: {ex.Message}");
+            Console.WriteLine("The user name, the password and the receiver address are placeholders.");
+            Console.WriteLine("Fill in your own GMX account in Program.cs to try this out.");
+        }
     }
 }

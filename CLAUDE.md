@@ -11,8 +11,8 @@ package and there is no installer: no `GeneratePackageOnBuild`, no push script, 
 
 One solution `src/MailkitExample.sln` with exactly one project:
 
-- `src/MailkitExample/MailkitExample.csproj`, `OutputType` `WinExe`, `TargetFramework`
-  `net9.0-windows`, `UseWindowsForms` `true`, `RuntimeIdentifiers` `win-x64`.
+- `src/MailkitExample/MailkitExample.csproj`, `OutputType` `Exe`, `TargetFramework` `net9.0`,
+  `RootNamespace` `MailKitExample`.
 
 Layout inside `src/MailkitExample`:
 
@@ -34,8 +34,8 @@ Repository root: `README.md` (the only user documentation, badges and a link to 
 dotnet build src/MailkitExample.sln
 ```
 
-- Single target framework `net9.0-windows`, no multi-targeting. The `-windows` suffix and the
-  `RuntimeIdentifiers` are not required by the code, see the quirks below.
+- Single target framework `net9.0`, no multi-targeting, no `RuntimeIdentifiers`. Nothing in the code
+  is Windows specific, MailKit and MimeKit are platform neutral.
 - All build properties live directly in `MailkitExample.csproj`. There is **no**
   `Directory.Build.props` in this repository.
 - `TreatWarningsAsErrors` is enabled, so every warning breaks the build, NuGet warnings (`NU****`)
@@ -50,7 +50,10 @@ dotnet build src/MailkitExample.sln
   them answers 404 for public packages, restore fails with `NU1301`. Then build with an explicit
   source: `dotnet build src/MailkitExample.sln --source https://api.nuget.org/v3/index.json`.
 - There are no tests, so a behaviour change is verified by building and by running the executable.
-  Never claim a run happened without running it.
+  The demo is a console application, so judge a run by what it prints and by its exit code: `0` and
+  a "The mail was sent" line on success, `1` and the exception message otherwise. With the committed
+  placeholder credentials it always ends in the failure branch, either at the connection or at the
+  authentication. Never claim a run happened without running it.
 
 ## Code conventions
 
@@ -79,23 +82,21 @@ Follow the surrounding code, it is consistent throughout every file:
 
 Do not silently "clean up" these, they are existing behaviour:
 
-- **The namespace is spelled differently from everything else.** `Program.cs` declares
-  `namespace MailKitExample;` with a capital K, while the repository, the solution, the project and
-  the output assembly are all `MailkitExample` with a lowercase k. `RootNamespace` is not set, so the
-  default root namespace does not match the declared one either. It compiles because nothing outside
-  `Program.cs` references the namespace.
-- **Windows Forms without a single form.** `UseWindowsForms=true`, `OutputType=WinExe` and the
-  `-windows` target framework are in the project file, but no Forms type is used anywhere. MailKit
-  and MimeKit are platform neutral, so nothing in the code needs Windows.
-- **The demo cannot succeed as committed and cannot report that.** `UserName`, `Password` and
-  `ReceiverAddress` in `Main` are placeholder strings (`"GMX-Email"`, `"Password"`,
-  `"Receiver-GMX-Email"`). A run therefore ends in an unhandled exception from `AuthenticateAsync`,
-  and because the project is a `WinExe` with no console and no `try`/`catch`, nothing is shown at
-  all. Fill in real credentials locally to try it, do not commit them.
-- **`Assembly.GetExecutingAssembly().Location` is empty in a single-file publish.** The
-  `?? string.Empty` fallback then reduces the logo path to the bare name `Example.png`, which
-  `LinkedResources.Add` resolves against the current working directory and usually does not find.
-  A normal build and a non single-file publish are fine, because the image sits next to the assembly.
+- **The namespace is spelled differently from the project.** `Program.cs` declares
+  `namespace MailKitExample;` with a capital K, because that is how the MailKit product is spelled,
+  while the repository, the solution, the project and the output assembly are all `MailkitExample`
+  with a lowercase k. `RootNamespace` in the project file is set to `MailKitExample` so that the
+  declared namespace and the project default agree, and so that new files get the same namespace.
+  Renaming either side is not worth it, keep `MailKitExample` in code and `MailkitExample` for
+  everything file and assembly related.
+- **The demo cannot succeed as committed.** `UserName`, `Password` and `ReceiverAddress` in `Main`
+  are placeholder strings (`"GMX-Email"`, `"Password"`, `"Receiver-GMX-Email"`), so every run ends in
+  the `catch` block with exit code `1`. That is intentional. Fill in real credentials locally to try
+  it, do not commit them.
+- **The logo path comes from `AppContext.BaseDirectory`.** Do not go back to
+  `Assembly.GetExecutingAssembly().Location`, which is empty in a single-file publish and reduced the
+  path to the bare name `Example.png`, resolved against the current working directory instead of the
+  directory of the executable.
 - **Port 465 means implicit TLS.** `ConnectAsync("mail.gmx.net", 465, true)` passes `useSsl: true`,
   which is correct for 465. GMX also serves 587 with STARTTLS, but that needs `useSsl: false` plus
   an upgrade. Changing the port without changing the flag breaks the connection.
