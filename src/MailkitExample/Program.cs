@@ -23,20 +23,22 @@ public static class Program
         const string Password = "Password";
         const string ReceiverAddress = "Receiver-GMX-Email";
 
-        var message = new MimeMessage();
-        message.From.Add(new MailboxAddress("Joey", UserName));
-        message.To.Add(new MailboxAddress("Alice", ReceiverAddress));
-        message.Subject = "How you doing?";
-
-        var builder = new BodyBuilder();
-        var logoPath = Path.Combine(AppContext.BaseDirectory, "Example.png");
-        var image = builder.LinkedResources.Add(logoPath);
-        image.ContentId = MimeUtils.GenerateMessageId();
-        builder.HtmlBody = $@"<p>Hey Alice, ... <center><img src=""cid:{image.ContentId}""></center>";
-        message.Body = builder.ToMessageBody();
-
         try
         {
+            var mailData = new MailData
+            {
+                SenderName = "Joey",
+                SenderAddress = UserName,
+                ReceiverName = "Alice",
+                ReceiverAddress = ReceiverAddress,
+                Subject = "How you doing?",
+                BodyText = "Hey Alice, ...",
+                ImageFilePath = Path.Combine(AppContext.BaseDirectory, "Example.png")
+            };
+
+            IMimeMessageService mimeMessageService = new MimeMessageService();
+            var message = mimeMessageService.CreateMessageWithEmbeddedImage(mailData);
+
             using var emailClient = new SmtpClient();
 
             await emailClient.ConnectAsync("mail.gmx.net", 465, true).ConfigureAwait(false);

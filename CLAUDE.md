@@ -9,24 +9,42 @@ of interest comes from the NuGet package [MailKit](https://www.nuget.org/package
 repository only shows how to call it. It is a code example, it is **not** published as a NuGet
 package and there is no installer: no `GeneratePackageOnBuild`, no push script, no setup folder.
 
-One solution `src/MailkitExample.sln` with exactly one project:
+One solution `src/MailkitExample.sln` with exactly two projects:
 
 - `src/MailkitExample/MailkitExample.csproj`, `OutputType` `Exe`, `TargetFramework` `net10.0`,
-  `RootNamespace` `MailKitExample`.
+  `RootNamespace` `MailKitExample`, the demo itself.
+- `src/MailkitExample.Tests/MailkitExample.Tests.csproj`, MSTest, added in version 1.0.7.0.
 
 Layout inside `src/MailkitExample`:
 
-- `Program.cs`: the whole application. One static `async Task Main` that builds the `MimeMessage`,
-  adds `Example.png` as a linked resource, sets the HTML body, connects, authenticates, sends and
-  disconnects. There are no other types and no helper methods.
+- `Program.cs`: the demo. One static `async Task Main` that fills a `MailData`, asks the
+  `IMimeMessageService` for the message, connects, authenticates, sends and disconnects, and reports
+  the outcome on the console. It holds the account data and the SMTP calls, nothing else.
+- `Services/MimeMessageService.cs` plus `Services/IMimeMessageService.cs`: builds the `MimeMessage`,
+  adds the image as a linked resource, generates its content id and writes the HTML body that
+  references it. This is the part the example is about, and the only part the tests can reach without
+  a mail server.
+- `Datatypes/MailData.cs`: the input of that service, sender, receiver, subject, body text and the
+  path of the image to embed.
 - `GlobalUsings.cs`: all usings of the project.
 - `Example.png`: the embedded image, copied to the output directory with
   `CopyToOutputDirectory=Always`. The only binary file in the repository.
 
+Layout inside `src/MailkitExample.Tests`:
+
+- `MimeMessageServiceTests.cs`: the addresses and the subject, the body text, the linked resource
+  below a `multipart/related` body, the `cid` reference, the embedded bytes against the file on disk,
+  a fresh content id per message, a missing image file and an empty image path.
+- `TestDataProvider.cs`: the `MailData` both the tests and the demo agree on. The addresses differ,
+  the demo carries placeholders there.
+- `GlobalUsings.cs`: all usings of the test project.
+- The project file links `..\MailkitExample\Example.png` into `TestData\Example.png` of the output
+  directory instead of keeping a second copy, so the repository stays at one binary file.
+
 Repository root: `README.md` (the only user documentation, badges and a link to the changelog),
 `Changelog.md`, `License.txt` (MIT), `.gitattributes` and `.gitignore`. The `.editorconfig` lives in
-`src`, not in the root. There is no test project, no `.github` folder, no `Updating.md`, no
-`HowToUse.md` and no screenshots.
+`src`, not in the root. There is no `.github` folder, no `Updating.md`, no `HowToUse.md` and no
+screenshots.
 
 ## Build
 
@@ -34,12 +52,16 @@ Repository root: `README.md` (the only user documentation, badges and a link to 
 dotnet build src/MailkitExample.sln
 ```
 
-- Single target framework `net10.0`, no multi-targeting, no `RuntimeIdentifiers`. Nothing in the code
-  is Windows specific, MailKit and MimeKit are platform neutral.
-- All build properties live directly in `MailkitExample.csproj`. There is **no**
-  `Directory.Build.props` in this repository.
-- `TreatWarningsAsErrors` is enabled, so every warning breaks the build, NuGet warnings (`NU****`)
-  from restore included. A clean build reports zero warnings, keep it that way.
+```powershell
+dotnet test src/MailkitExample.sln
+```
+
+- Single target framework `net10.0` in both projects, no multi-targeting, no `RuntimeIdentifiers`.
+  Nothing in the code is Windows specific, MailKit and MimeKit are platform neutral.
+- All build properties live directly in the two `.csproj` files and are duplicated there. There is
+  **no** `Directory.Build.props` in this repository.
+- `TreatWarningsAsErrors` is enabled in both projects, so every warning breaks the build, NuGet
+  warnings (`NU****`) from restore included. A clean build reports zero warnings, keep it that way.
 - `NU1803` (HTTP source usage during restore) is the one warning suppressed via `NoWarn`. It is
   needed because this machine has an `http://` NuGet feed configured globally, not because of
   anything in this repository. Fix warnings instead of extending that list. `NuGetAudit` and
@@ -49,11 +71,16 @@ dotnet build src/MailkitExample.sln
 - Restore needs nuget.org. Several private feeds are configured globally on this machine. If one of
   them answers 404 for public packages, restore fails with `NU1301`. Then build with an explicit
   source: `dotnet build src/MailkitExample.sln --source https://api.nuget.org/v3/index.json`.
-- There are no tests, so a behaviour change is verified by building and by running the executable.
-  The demo is a console application, so judge a run by what it prints and by its exit code: `0` and
-  a "The mail was sent" line on success, `1` and the exception message otherwise. With the committed
-  placeholder credentials it always ends in the failure branch, either at the connection or at the
-  authentication. Never claim a run happened without running it.
+- Tests are MSTest, in the single test project `src/MailkitExample.Tests`, which follows the same
+  package set as the sibling repositories: `Microsoft.NET.Test.Sdk`, `MSTest.TestAdapter`,
+  `MSTest.TestFramework`, `coverlet.collector` and `GitVersion.MsBuild`. `dotnet test` runs 8 tests,
+  they need no network, no mail account and no fixture outside the repository, because they build
+  messages and never send one. Never claim a test run happened without running it.
+- The SMTP part is not covered by tests, it needs a mail server. A change there is verified by
+  running the executable. The demo is a console application, so judge a run by what it prints and by
+  its exit code: `0` and a "The mail was sent" line on success, `1` and the exception message
+  otherwise. With the committed placeholder credentials it always ends in the failure branch, either
+  at the connection or at the authentication. Never claim a run happened without running it.
 
 ## Code conventions
 
@@ -104,9 +131,12 @@ Do not silently "clean up" these, they are existing behaviour:
   MailKit fills that list from the server's EHLO response, so the call is a silent no-op before
   `ConnectAsync` and pointless after `AuthenticateAsync`. The removal itself is defensive, it comes
   from the MailKit FAQ.
-- **The HTML body is not well formed.** `builder.HtmlBody` opens a `<p>` that is never closed and
+- **The HTML body is not well formed.** `MimeMessageService` opens a `<p>` that is never closed and
   uses the obsolete `<center>` element. Mail clients accept it and the example is about the `cid`
   reference, not about the markup.
+- **`IMimeMessageService` is not `IDisposable`.** The service interfaces of the sibling repositories
+  are, and their `Dispose` has nothing to release. This one is stateless, so it does not pretend
+  otherwise. Do not add `IDisposable` for symmetry.
 - **`src/MailkitExample.sln.DotSettings`** is tracked and holds nothing but a ReSharper user
   dictionary (`H_00E4mmer`, `mqtt`, `Tnet`, `XOAUTH`). `mqtt` and `Tnet` are leftovers from another
   repository. Leave it alone.
