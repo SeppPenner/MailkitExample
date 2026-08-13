@@ -11,7 +11,7 @@ package and there is no installer: no `GeneratePackageOnBuild`, no push script, 
 
 One solution `src/MailkitExample.sln` with exactly one project:
 
-- `src/MailkitExample/MailkitExample.csproj`, `OutputType` `Exe`, `TargetFramework` `net9.0`,
+- `src/MailkitExample/MailkitExample.csproj`, `OutputType` `Exe`, `TargetFramework` `net10.0`,
   `RootNamespace` `MailKitExample`.
 
 Layout inside `src/MailkitExample`:
@@ -34,7 +34,7 @@ Repository root: `README.md` (the only user documentation, badges and a link to 
 dotnet build src/MailkitExample.sln
 ```
 
-- Single target framework `net9.0`, no multi-targeting, no `RuntimeIdentifiers`. Nothing in the code
+- Single target framework `net10.0`, no multi-targeting, no `RuntimeIdentifiers`. Nothing in the code
   is Windows specific, MailKit and MimeKit are platform neutral.
 - All build properties live directly in `MailkitExample.csproj`. There is **no**
   `Directory.Build.props` in this repository.
