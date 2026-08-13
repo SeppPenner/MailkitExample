@@ -42,7 +42,7 @@ var mailData = new MailData
 };
 
 IMimeMessageService mimeMessageService = new MimeMessageService();
-var message = mimeMessageService.CreateMessageWithEmbeddedImage(mailData);
+using var message = mimeMessageService.CreateMessageWithEmbeddedImage(mailData);
 ```
 
 Sending it is plain MailKit, port 465 with implicit TLS:

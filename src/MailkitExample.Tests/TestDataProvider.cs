@@ -7,7 +7,7 @@
 // </summary>
 // --------------------------------------------------------------------------------------------------------------------
 
-namespace MailKitExample.Tests;
+namespace MailkitExample.Tests;
 
 /// <summary>
 /// A class to provide the test data used in the tests.

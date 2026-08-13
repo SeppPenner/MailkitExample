@@ -6,7 +6,7 @@
 //   The main program.
 // </summary>
 // --------------------------------------------------------------------------------------------------------------------
-namespace MailKitExample;
+namespace MailkitExample;
 
 /// <summary>
 /// The main program.
@@ -37,7 +37,7 @@ public static class Program
             };
 
             IMimeMessageService mimeMessageService = new MimeMessageService();
-            var message = mimeMessageService.CreateMessageWithEmbeddedImage(mailData);
+            using var message = mimeMessageService.CreateMessageWithEmbeddedImage(mailData);
 
             using var emailClient = new SmtpClient();
 

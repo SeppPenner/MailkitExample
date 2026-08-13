@@ -7,7 +7,7 @@
 // </summary>
 // --------------------------------------------------------------------------------------------------------------------
 
-namespace MailKitExample.Services;
+namespace MailkitExample.Services;
 
 /// <inheritdoc cref="IMimeMessageService"/>
 /// <summary>

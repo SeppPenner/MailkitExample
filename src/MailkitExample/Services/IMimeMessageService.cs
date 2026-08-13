@@ -7,7 +7,7 @@
 // </summary>
 // --------------------------------------------------------------------------------------------------------------------
 
-namespace MailKitExample.Services;
+namespace MailkitExample.Services;
 
 /// <summary>
 /// A service to build mail messages that carry an embedded image.

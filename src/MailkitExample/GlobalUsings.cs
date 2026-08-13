@@ -1,8 +1,8 @@
 #pragma warning disable IDE0065 // Die using-Anweisung wurde falsch platziert.
 global using System.IO;
 
-global using MailKitExample.Datatypes;
-global using MailKitExample.Services;
+global using MailkitExample.Datatypes;
+global using MailkitExample.Services;
 
 global using MimeKit;
 global using MimeKit.Utils;

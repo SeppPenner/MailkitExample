@@ -11,8 +11,8 @@ package and there is no installer: no `GeneratePackageOnBuild`, no push script, 
 
 One solution `src/MailkitExample.sln` with exactly two projects:
 
-- `src/MailkitExample/MailkitExample.csproj`, `OutputType` `Exe`, `TargetFramework` `net10.0`,
-  `RootNamespace` `MailKitExample`, the demo itself.
+- `src/MailkitExample/MailkitExample.csproj`, `OutputType` `Exe`, `TargetFramework` `net10.0`, the
+  demo itself.
 - `src/MailkitExample.Tests/MailkitExample.Tests.csproj`, MSTest, added in version 1.0.7.0.
 
 Layout inside `src/MailkitExample`:
@@ -109,13 +109,13 @@ Follow the surrounding code, it is consistent throughout every file:
 
 Do not silently "clean up" these, they are existing behaviour:
 
-- **The namespace is spelled differently from the project.** `Program.cs` declares
-  `namespace MailKitExample;` with a capital K, because that is how the MailKit product is spelled,
-  while the repository, the solution, the project and the output assembly are all `MailkitExample`
-  with a lowercase k. `RootNamespace` in the project file is set to `MailKitExample` so that the
-  declared namespace and the project default agree, and so that new files get the same namespace.
-  Renaming either side is not worth it, keep `MailKitExample` in code and `MailkitExample` for
-  everything file and assembly related.
+- **`Mailkit` with a lowercase k, everywhere.** The repository, the solution, both projects, the
+  assemblies and the namespaces are all spelled `MailkitExample`, although the library itself is
+  `MailKit` with a capital K. Up to version 1.0.7.0 the namespace used the capital K and disagreed
+  with the assembly name. `RootNamespace` is therefore not set in either project file, the default
+  derived from the project name is correct. Do not carry the spelling of the library over into local
+  identifiers, and do not rename the projects: the GitHub URL, the readme badges and the AppVeyor
+  build hang on the current names.
 - **The demo cannot succeed as committed.** `UserName`, `Password` and `ReceiverAddress` in `Main`
   are placeholder strings (`"GMX-Email"`, `"Password"`, `"Receiver-GMX-Email"`), so every run ends in
   the `catch` block with exit code `1`. That is intentional. Fill in real credentials locally to try
@@ -137,6 +137,9 @@ Do not silently "clean up" these, they are existing behaviour:
 - **`IMimeMessageService` is not `IDisposable`.** The service interfaces of the sibling repositories
   are, and their `Dispose` has nothing to release. This one is stateless, so it does not pretend
   otherwise. Do not add `IDisposable` for symmetry.
+- **The message is disposable, the service is not.** `MimeMessage` holds the stream of the embedded
+  image, so whoever receives it from the service owns it. `Program.cs` and every test therefore take
+  it with `using`. Keep that when you copy the calls, dropping it leaks a file handle per mail.
 - **`src/MailkitExample.sln.DotSettings`** is tracked and holds nothing but a ReSharper user
   dictionary (`H_00E4mmer`, `mqtt`, `Tnet`, `XOAUTH`). `mqtt` and `Tnet` are leftovers from another
   repository. Leave it alone.

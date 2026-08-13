@@ -7,7 +7,7 @@
 // </summary>
 // --------------------------------------------------------------------------------------------------------------------
 
-namespace MailKitExample.Tests;
+namespace MailkitExample.Tests;
 
 /// <summary>
 /// A class to test the <see cref="MimeMessageService"/> class.

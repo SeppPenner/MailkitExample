@@ -7,7 +7,7 @@
 // </summary>
 // --------------------------------------------------------------------------------------------------------------------
 
-namespace MailKitExample.Datatypes;
+namespace MailkitExample.Datatypes;
 
 /// <summary>
 /// The data a mail with an embedded image is built from.
