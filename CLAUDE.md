@@ -115,8 +115,8 @@ Do not silently "clean up" these, they are existing behaviour:
 - **`README.md` is spelled in upper case** here, while the sibling repositories use `Readme.md`. The
   badge links point to `master`, not to a default branch called `main`.
 - **`.gitattributes` sets `* text=auto`** and has every rule of the Visual Studio template below it
-  commented out, `#*.png binary` included. `Example.png` is therefore treated as binary only because
-  git's heuristic says so, not because a rule says so.
+  commented out, with one exception: `*.png binary` is active, so `Example.png` is never line ending
+  normalized by heuristic. Any further binary file needs its own rule.
 - **The `.editorconfig` is in `src`, not in the repository root**, and it sets `root = true`. Its
   rules therefore do not apply to `README.md`, `Changelog.md`, `CLAUDE.md` or `.gitattributes`.
 
