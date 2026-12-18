@@ -11,7 +11,7 @@ package and there is no installer: no `GeneratePackageOnBuild`, no push script, 
 
 One solution `src/MailkitExample.sln` with exactly two projects:
 
-- `src/MailkitExample/MailkitExample.csproj`, `OutputType` `Exe`, `TargetFramework` `net10.0`, the
+- `src/MailkitExample/MailkitExample.csproj`, `OutputType` `Exe`, `TargetFramework` `net11.0`, the
   demo itself.
 - `src/MailkitExample.Tests/MailkitExample.Tests.csproj`, MSTest, added in version 1.0.7.0.
 
@@ -56,7 +56,7 @@ dotnet build src/MailkitExample.sln
 dotnet test src/MailkitExample.sln
 ```
 
-- Single target framework `net10.0` in both projects, no multi-targeting, no `RuntimeIdentifiers`.
+- Single target framework `net11.0` in both projects, no multi-targeting, no `RuntimeIdentifiers`.
   Nothing in the code is Windows specific, MailKit and MimeKit are platform neutral.
 - All build properties live directly in the two `.csproj` files and are duplicated there. There is
   **no** `Directory.Build.props` in this repository.

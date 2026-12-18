@@ -1,5 +1,6 @@
 # Change history
 
+* **Version 1.0.9.0 (2026-12-18)** : Updated the NuGet packages and moved to Net 11.0.
 * **Version 1.0.8.0 (2026-08-13)** : Disposed the built mail message, renamed the namespace to MailkitExample so that it matches the assembly name.
 * **Version 1.0.7.0 (2026-08-13)** : Updated Nuget packages, moved to Net10.0, removed the unused Windows Forms dependency and made the demo a console application that reports whether the mail was sent, fixed the image path in single file publishes, added a MSTest test project.
 * **Version 1.0.6.0 (2025-01-07)** : Updated Nuget packages, added audit mode, moved to Net9.0.
