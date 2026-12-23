@@ -52,7 +52,7 @@ using var emailClient = new SmtpClient();
 await emailClient.ConnectAsync("mail.gmx.net", 465, true);
 emailClient.AuthenticationMechanisms.Remove("XOAUTH2");
 await emailClient.AuthenticateAsync(UserName, Password);
-await emailClient.SendAsync(message);
+await emailClient.SendAsync(new SendRequest(message));
 await emailClient.DisconnectAsync(true);
 ```
 

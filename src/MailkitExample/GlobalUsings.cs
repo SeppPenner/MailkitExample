@@ -8,5 +8,6 @@ global using MimeKit;
 global using MimeKit.Utils;
 global using System.Threading.Tasks;
 
+global using MailKit;
 global using MailKit.Net.Smtp;
 #pragma warning restore IDE0065 // Die using-Anweisung wurde falsch platziert.

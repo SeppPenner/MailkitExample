@@ -45,7 +45,7 @@ public static class Program
             emailClient.AuthenticationMechanisms.Remove("XOAUTH2");
 
             await emailClient.AuthenticateAsync(UserName, Password).ConfigureAwait(false);
-            await emailClient.SendAsync(message).ConfigureAwait(false);
+            await emailClient.SendAsync(new SendRequest(message)).ConfigureAwait(false);
             await emailClient.DisconnectAsync(true).ConfigureAwait(false);
 
             Console.WriteLine($"The mail was sent to {ReceiverAddress}.");
